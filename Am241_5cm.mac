@@ -1,0 +1,29 @@
+/control/verbose 1
+/run/verbose 1
+/tracking/verbose 0
+/hits/verbose 1
+/dmx/draw/drawColours custom
+/dmx/draw/gammaColour green
+/dmx/draw/drawTracks all
+/dmx/draw/drawHits 0
+/dmx/savePmt  0
+/dmx/saveHits 1
+/dmx/rootfile Am241_5cm_test.root
+
+# radioactive decay module
+/grdm/analogueMC 1
+/grdm/verbose 0
+/grdm/allVolumes
+
+# using GPS
+/gps/source/intensity 1
+/gps/ion 95 241
+/gps/energy 0.0 eV
+/gps/pos/type Point
+/gps/pos/centre 0. 0. 16.865 cm
+#/tracking/verbose 2
+
+/random/setSeeds 5298 0951021218
+
+
+/run/beamOn 10000

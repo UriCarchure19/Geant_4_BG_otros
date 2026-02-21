@@ -1,0 +1,136 @@
+//
+// ********************************************************************
+// * License and Disclaimer                                           *
+// *                                                                  *
+// * The  Geant4 software  is  copyright of the Copyright Holders  of *
+// * the Geant4 Collaboration.  It is provided  under  the terms  and *
+// * conditions of the Geant4 Software License,  included in the file *
+// * LICENSE and available at  http://cern.ch/geant4/license .  These *
+// * include a list of copyright holders.                             *
+// *                                                                  *
+// * Neither the authors of this software system, nor their employing *
+// * institutes,nor the agencies providing financial support for this *
+// * work  make  any representation or  warranty, express or implied, *
+// * regarding  this  software system or assume any liability for its *
+// * use.  Please see the license in the file  LICENSE  and URL above *
+// * for the full disclaimer and the limitation of liability.         *
+// *                                                                  *
+// * This  code  implementation is the result of  the  scientific and *
+// * technical work of the GEANT4 collaboration.                      *
+// * By using,  copying,  modifying or  distributing the software (or *
+// * any work based  on the software)  you  agree  to acknowledge its *
+// * use  in  resulting  scientific  publications,  and indicate your *
+// * acceptance of all terms of the Geant4 Software license.          *
+// ********************************************************************
+//
+//
+// --------------------------------------------------------------
+//   GEANT 4 - Underground Dark Matter Detector Advanced Example
+//
+//      For information related to this code contact: Alex Howard
+//      e-mail: alexander.howard@cern.ch
+// --------------------------------------------------------------
+// Comments
+//
+//            Underground Advanced example main program
+//               by A. Howard and H. Araujo 
+//                    (27th November 2001)
+//
+// main program
+// --------------------------------------------------------------
+
+#ifdef G4MULTITHREADED
+#include "G4MTRunManager.hh"
+#else
+#include "G4RunManager.hh"
+#endif
+
+#include "G4UImanager.hh"
+#include "Randomize.hh"
+
+#ifdef G4VIS_USE
+#include "G4VisExecutive.hh"
+#endif
+
+
+
+#include "DMXAnalysisManager.hh"
+#include "DMXDetectorConstruction.hh"
+#include "Shielding.hh"
+//#include "DMXPhysicsList.hh"
+#include "DMXActionInitializer.hh"
+#include "G4VisExecutive.hh"
+#include "G4UIExecutive.hh"
+//#define DMXENV_GPS_USE 1
+
+
+int main(int argc,char** argv) {
+
+  // choose the Random engine
+  G4Random::setTheEngine(new CLHEP::RanecuEngine);
+  
+  #include "G4RunManager.hh" 
+  
+  // Forzamos el modo secuencial para asegurar compatibilidad con código de 2013
+  G4RunManager* runManager = new G4RunManager;
+ 
+
+  // set mandatory initialization classes
+  runManager->SetUserInitialization(new DMXDetectorConstruction);
+  //runManager->SetUserInitialization(new DMXPhysicsList);
+  G4VModularPhysicsList* phys = new Shielding();
+  runManager->SetUserInitialization(phys);
+  runManager->SetUserInitialization(new DMXActionInitializer());
+
+
+
+
+#ifdef DMXENV_GPS_USE
+  G4cout << " Using GPS and not DMX gun " << G4endl;
+#else
+  G4cout << " Using the DMX gun " << G4endl;
+#endif
+    
+ 
+  //Initialize G4 kernel
+  runManager->Initialize();
+    
+  // get the pointer to the User Interface manager 
+  G4UImanager* UImanager = G4UImanager::GetUIpointer();  
+
+  // Define UI session for interactive mode.
+  if(argc == 1)
+    {
+#ifdef G4UI_USE
+      G4UIExecutive* ui = new G4UIExecutive(argc, argv);
+#ifdef G4VIS_USE
+      UImanager->ApplyCommand("/control/execute initInter.mac");     
+#endif
+      ui->SessionStart();
+      delete ui;
+#endif
+    }
+  // Batch mode
+  else
+    { 
+      G4String command = "/control/execute ";
+      G4String fileName = argv[1];
+      UImanager->ApplyCommand(command+fileName);
+    }
+
+  //Close-out analysis:
+  // Save histograms
+  G4AnalysisManager* man = G4AnalysisManager::Instance();
+  man->Write();
+  man->CloseFile();
+  // Complete clean-up
+  delete G4AnalysisManager::Instance();
+
+#ifdef G4VIS_USE
+  if(visManager) delete visManager;
+#endif
+  delete runManager;
+
+  return 0;
+}
+

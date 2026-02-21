@@ -1,0 +1,10 @@
+/gps/particle geantino
+/gps/pos/type Point
+#/gps/pos/centre 0 0 11.845 cm
+/gps/pos/centre 0 0 16.75 cm
+/gps/ang/type iso
+/gps/ene/type Mono
+/gps/ene/mono 100 keV
+/vis/review/KeptEvents
+/vis/scene/add/trajectories 
+/run/beamOn 1
